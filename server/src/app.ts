@@ -8,6 +8,8 @@ import { documentsRouter } from "./routes/documents.js";
 import { decksRouter } from "./routes/decks.js";
 import { cardsRouter } from "./routes/cards.js";
 import { quizzesRouter } from "./routes/quizzes.js";
+import { reviewRouter } from "./routes/review.js";
+import { statsRouter } from "./routes/stats.js";
 import { createAiProvider } from "./services/ai/index.js";
 import type { AiProvider } from "./services/ai/schema.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
@@ -27,6 +29,8 @@ export function createApp(env: Env, aiProvider: AiProvider = createAiProvider(en
   app.use("/api/decks", decksRouter(env, aiProvider));
   app.use("/api/cards", cardsRouter(env));
   app.use("/api/quizzes", quizzesRouter(env));
+  app.use("/api/review", reviewRouter(env));
+  app.use("/api/stats", statsRouter(env));
 
   app.use(notFound);
   app.use(errorHandler);

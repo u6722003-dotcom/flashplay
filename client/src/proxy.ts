@@ -14,5 +14,5 @@ export function proxy(request: NextRequest) {
 
 // Pages that need an account. Later milestones add /quiz and /review.
 export const config = {
-  matcher: ["/dashboard/:path*", "/upload/:path*", "/documents/:path*", "/decks/:path*", "/quizzes/:path*"],
+  matcher: ["/dashboard/:path*", "/upload/:path*", "/documents/:path*", "/decks/:path*", "/quizzes/:path*", "/review/:path*"],
 };

@@ -9,6 +9,7 @@ import { useUser } from "./UserProvider";
 const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/upload", label: "Upload" },
+  { href: "/review", label: "Review" },
 ];
 const linkClass =
   "text-sm text-zinc-600 hover:text-zinc-900 aria-[current=page]:font-medium aria-[current=page]:text-zinc-900";

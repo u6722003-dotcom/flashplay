@@ -107,3 +107,14 @@ export type QuizResult = {
     sourceLocation: string;
   }[];
 };
+
+export type ReviewCard = Card & { deckTitle: string };
+
+export type UserStats = {
+  points: number;
+  quizzes: number;
+  accuracy: number | null; // percentage of quiz questions answered right; null before the first quiz
+  toReview: number;
+  history: { attemptId: string; deckId: string; deckTitle: string; score: number; total: number; percentage: number; points: number; finishedAt: string }[];
+  perDeck: { deckId: string; title: string; quizzes: number; bestScore: number | null; lastPlayedAt: string }[];
+};
