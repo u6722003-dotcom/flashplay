@@ -10,13 +10,44 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Visual direction "playful-color" (docs/decisions.md): cream paper, ink, cobalt + banana. */
+  --color-paper: #fdf6ec;
+  --color-ink: #101014;
+  --color-cobalt: #2e4bff;
+  --color-banana: #ffd100;
 }
 
-/* Light theme only for now; the visual direction (and any dark mode) is chosen
-   before the study and quiz screens are built. */
+/* Light theme only. The playful-color look is used on the study and quiz screens first;
+   the rest of the app follows in M7 (polish). */
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Chunky button of the playful-color direction: ink outline, hard offset shadow,
+   pressed = shadow removed. At least 56px tall, so it is easy to hit on a phone. */
+@layer components {
+  .chunky {
+    min-height: 3.5rem;
+    border: 2.5px solid var(--color-ink);
+    border-radius: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--color-ink);
+    transition: transform 120ms, box-shadow 120ms;
+  }
+  .chunky:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+  .chunky:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .chunky:focus-visible {
+    outline: 3px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
 }

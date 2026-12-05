@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { api, ApiError, type Card, type Deck } from "@/lib/api";
+import { api, ApiError, type Card, type Deck, type DeckProgress } from "@/lib/api";
 import { CardItem } from "./CardItem";
 
 // /decks/[id]: the generated cards, with rename, edit and delete.
@@ -11,14 +12,16 @@ export function DeckView() {
   const router = useRouter();
   const [deck, setDeck] = useState<Deck | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
+  const [progress, setProgress] = useState<DeckProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
 
   useEffect(() => {
-    api<{ deck: Deck; cards: Card[] }>(`/decks/${id}`)
+    api<{ deck: Deck; cards: Card[]; progress: DeckProgress }>(`/decks/${id}`)
       .then((data) => {
         setDeck(data.deck);
         setCards(data.cards);
+        setProgress(data.progress);
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the deck"));
   }, [id]);
@@ -68,8 +71,18 @@ export function DeckView() {
           {cards.length} {cards.length === 1 ? "card" : "cards"} · {deck.settings.difficulty} difficulty
           {cards.length < deck.settings.count && ` · ${deck.settings.count} requested; only cards that passed the quality checks were kept`}
         </p>
+        {progress && progress.studied > 0 && (
+          <p className="text-sm text-zinc-600">
+            Studied {progress.studied} of {cards.length} · {progress.needsReview} marked for review
+          </p>
+        )}
         {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          {cards.length > 0 && (
+            <Link href={`/decks/${id}/study`} className="chunky inline-flex items-center bg-cobalt text-white">
+              Study these cards
+            </Link>
+          )}
           <button onClick={removeDeck} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
             Delete deck
           </button>

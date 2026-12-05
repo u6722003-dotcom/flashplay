@@ -75,3 +75,5 @@ export type Card = {
   difficulty: "easy" | "medium" | "hard";
   edited: boolean;
 };
+
+export type DeckProgress = { studied: number; needsReview: number };

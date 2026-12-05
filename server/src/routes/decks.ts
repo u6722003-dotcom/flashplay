@@ -7,6 +7,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { validateBody } from "../middleware/validate.js";
 import type { AiProvider } from "../services/ai/schema.js";
 import { createDeck, deleteDeck, getDeckWithCards, listDecks, renameDeck } from "../services/decks.js";
+import { deckProgress, recordAnswers } from "../services/study.js";
 
 const createSchema = z.object({
   documentId: z.string().min(1, "is required"),
@@ -15,6 +16,9 @@ const createSchema = z.object({
   difficulty: z.enum(DIFFICULTIES, "must be easy, mixed or hard"),
 });
 const renameSchema = z.object({ title: z.string().trim().min(1, "is required").max(120) });
+const studySchema = z.object({
+  results: z.array(z.object({ cardId: z.string().min(1), knew: z.boolean() })).min(1).max(100),
+});
 
 export function decksRouter(env: Env, provider: AiProvider) {
   const router = Router();
@@ -33,12 +37,20 @@ export function decksRouter(env: Env, provider: AiProvider) {
 
   router.get("/:id", async (req, res) => {
     const { deck, cards } = await getDeckWithCards(req.userId!, String(req.params.id));
-    res.json({ deck: toDeckSummary(deck), cards: cards.map(toCardDto) });
+    const progress = await deckProgress(req.userId!, deck._id);
+    res.json({ deck: toDeckSummary(deck), cards: cards.map(toCardDto), progress });
   });
 
   router.patch("/:id", validateBody(renameSchema), async (req, res) => {
     const deck = await renameDeck(req.userId!, String(req.params.id), req.body.title);
     res.json({ deck: toDeckSummary(deck) });
+  });
+
+  // POST /api/decks/:id/study-results: "I knew it" / "I didn't know" from study mode
+  router.post("/:id/study-results", validateBody(studySchema), async (req, res) => {
+    const results = (req.body as z.infer<typeof studySchema>).results.map((r) => ({ cardId: r.cardId, correct: r.knew }));
+    const updated = await recordAnswers(req.userId!, String(req.params.id), results);
+    res.json({ updated });
   });
 
   router.delete("/:id", async (req, res) => {

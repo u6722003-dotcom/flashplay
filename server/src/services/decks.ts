@@ -1,6 +1,7 @@
 import path from "node:path";
 import { Types } from "mongoose";
 import { CardModel } from "../db/models/Card.js";
+import { CardStatModel } from "../db/models/CardStat.js";
 import { DeckModel } from "../db/models/Deck.js";
 import { findDocument } from "./documents.js";
 import { HttpError } from "../lib/httpError.js";
@@ -74,7 +75,8 @@ export async function renameDeck(userId: string, deckId: string, title: string) 
 
 export async function deleteDeck(userId: string, deckId: string) {
   const deck = await getDeck(userId, deckId);
-  // Later milestones also delete the deck's card stats and quiz attempts here.
+  // M5 also deletes the deck's quiz attempts here.
+  await CardStatModel.deleteMany({ deckId: deck._id, userId });
   await CardModel.deleteMany({ deckId: deck._id, userId });
   await deck.deleteOne();
 }
@@ -104,5 +106,6 @@ export async function updateCard(
 export async function deleteCard(userId: string, cardId: string) {
   const card = await getCard(userId, cardId);
   await card.deleteOne();
+  await CardStatModel.deleteMany({ cardId: card._id, userId });
   await DeckModel.updateOne({ _id: card.deckId, userId }, { $inc: { cardCount: -1 } });
 }
