@@ -12,6 +12,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   // Failed or successful login attempts allowed per IP address per 15 minutes.
   LOGIN_RATE_LIMIT: z.coerce.number().int().positive().default(10),
+  // Largest accepted upload, in megabytes.
+  MAX_UPLOAD_MB: z.coerce.number().positive().max(50).default(10),
+  // Longest text kept per document (and later sent to the AI); longer text is cut.
+  AI_MAX_INPUT_CHARS: z.coerce.number().int().positive().default(60000),
 });
 
 export type Env = z.infer<typeof envSchema>;

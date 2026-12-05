@@ -11,13 +11,18 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  options: { method?: string; body?: unknown; form?: FormData } = {},
+): Promise<T> {
   let res: Response;
+  const json = options.body !== undefined;
   try {
     res = await fetch(`/api${path}`, {
       method: options.method ?? "GET",
-      headers: options.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      // For FormData the browser sets the multipart Content-Type (with its boundary) itself.
+      headers: json ? { "Content-Type": "application/json" } : undefined,
+      body: options.form ?? (json ? JSON.stringify(options.body) : undefined),
       credentials: "same-origin",
     });
   } catch {
@@ -34,3 +39,14 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 }
 
 export type User = { id: string; name: string; email: string; points: number };
+
+export type DocumentSummary = {
+  id: string;
+  originalName: string;
+  fileType: "pdf" | "docx" | "pptx" | "txt" | "md";
+  units: number;
+  chars: number;
+  truncated: boolean;
+  preview: string;
+  createdAt: string;
+};
