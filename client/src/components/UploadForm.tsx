@@ -61,6 +61,10 @@ export function UploadForm() {
           <p id="file-hint" className="text-sm text-zinc-600">
             PDF, Word (.docx), PowerPoint (.pptx), .txt or .md, up to {MAX_MB} MB. Scanned PDFs are not supported.
           </p>
+          <p className="text-sm text-zinc-600">
+            To make cards, the text is sent to Google&apos;s Gemini AI (free tier), which Google may use to improve
+            its products. Do not upload personal or confidential documents.
+          </p>
         </div>
         <button
           type="submit"
