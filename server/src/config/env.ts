@@ -24,7 +24,8 @@ const envSchema = z.object({
   AI_MOCK: booleanString.default(false),
   AI_MOCK_DELAY_MS: z.coerce.number().int().min(0).default(800),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().optional(),
+  // A stable model with a free tier; see docs/ai-pipeline.md before changing it.
+  GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
   // Deck generations allowed per user per hour (protects the AI quota).
   GENERATION_LIMIT_PER_HOUR: z.coerce.number().int().positive().default(10),
 });
