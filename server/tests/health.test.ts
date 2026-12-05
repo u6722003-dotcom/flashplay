@@ -18,7 +18,13 @@ describe("GET /api/health", () => {
     await connectTestDb();
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, db: "up" });
+    expect(res.body).toMatchObject({ ok: true, db: "up" });
+    expect(typeof res.body.ip).toBe("string");
+  });
+
+  it("tells proxies and browsers not to store API responses", async () => {
+    const res = await request(app).get("/api/health");
+    expect(res.headers["cache-control"]).toBe("no-store");
   });
 });
 

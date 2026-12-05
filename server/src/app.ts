@@ -19,7 +19,13 @@ import { errorHandler, notFound } from "./middleware/errors.js";
 export function createApp(env: Env, aiProvider: AiProvider = createAiProvider(env)) {
   const app = express();
   app.use(helmet()); // safe default security headers
-  app.set("trust proxy", 1); // real client IP behind the Next.js rewrite (for the rate limit)
+  app.set("trust proxy", env.TRUST_PROXY); // real client IP behind the proxies (for the rate limits)
+  // API responses are personal and change all the time: no proxy (for example Vercel's
+  // rewrite cache) and no browser may store them.
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
 

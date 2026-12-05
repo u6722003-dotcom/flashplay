@@ -9,6 +9,9 @@ const booleanString = z
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
+  // Proxies between the user and Express: 1 locally (Next.js), 2 on Vercel + Render.
+  // Needed so rate limits see the real client address (see docs/run-locally.md).
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required (see .env.example)"),
   // Database name inside the cluster; tests use a separate one.
   MONGODB_DB_NAME: z.string().min(1).default("flashplay"),

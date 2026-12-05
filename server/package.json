@@ -12,7 +12,7 @@
     "seed:demo": "tsx --env-file-if-exists=.env scripts/seed-demo.ts"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22 <25"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
