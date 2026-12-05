@@ -2,6 +2,7 @@ import path from "node:path";
 import { Types } from "mongoose";
 import { CardModel } from "../db/models/Card.js";
 import { CardStatModel } from "../db/models/CardStat.js";
+import { QuizAttemptModel } from "../db/models/QuizAttempt.js";
 import { DeckModel } from "../db/models/Deck.js";
 import { findDocument } from "./documents.js";
 import { HttpError } from "../lib/httpError.js";
@@ -75,7 +76,7 @@ export async function renameDeck(userId: string, deckId: string, title: string) 
 
 export async function deleteDeck(userId: string, deckId: string) {
   const deck = await getDeck(userId, deckId);
-  // M5 also deletes the deck's quiz attempts here.
+  await QuizAttemptModel.deleteMany({ deckId: deck._id, userId });
   await CardStatModel.deleteMany({ deckId: deck._id, userId });
   await CardModel.deleteMany({ deckId: deck._id, userId });
   await deck.deleteOne();

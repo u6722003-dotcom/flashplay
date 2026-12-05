@@ -77,3 +77,33 @@ export type Card = {
 };
 
 export type DeckProgress = { studied: number; needsReview: number };
+
+export type QuizQuestion = { cardId: string; question: string; options: string[] };
+export type QuizStart = { attemptId: string; deckTitle: string; questions: QuizQuestion[] };
+export type AnswerFeedback = {
+  correct: boolean;
+  correctIndex: number;
+  explanation: string;
+  sourceExcerpt: string;
+  sourceLocation: string;
+  points: number;
+  streak: number;
+};
+export type QuizResult = {
+  attemptId: string;
+  deckId: string;
+  deckTitle: string;
+  score: number;
+  total: number;
+  percentage: number;
+  points: number;
+  finishedAt: string;
+  wrong: {
+    question: string;
+    yourAnswer: string | null;
+    answer: string;
+    explanation: string;
+    sourceExcerpt: string;
+    sourceLocation: string;
+  }[];
+};

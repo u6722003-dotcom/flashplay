@@ -57,6 +57,7 @@ export function Dashboard() {
                   )}
                   <span className="text-sm text-zinc-600">
                     {deck.status === "ready" && `${deck.cardCount} cards`}
+                    {deck.status === "ready" && deck.bestScore !== null && ` · best quiz ${deck.bestScore}%`}
                     {deck.status === "failed" && <span className="text-red-800">Generation failed</span>}
                     {deck.status === "generating" && "Generating…"}
                   </span>

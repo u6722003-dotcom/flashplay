@@ -71,6 +71,7 @@ export function DeckView() {
           {cards.length} {cards.length === 1 ? "card" : "cards"} · {deck.settings.difficulty} difficulty
           {cards.length < deck.settings.count && ` · ${deck.settings.count} requested; only cards that passed the quality checks were kept`}
         </p>
+        {deck.bestScore !== null && <p className="text-sm text-zinc-600">Best quiz score: {deck.bestScore}%</p>}
         {progress && progress.studied > 0 && (
           <p className="text-sm text-zinc-600">
             Studied {progress.studied} of {cards.length} · {progress.needsReview} marked for review
@@ -81,6 +82,11 @@ export function DeckView() {
           {cards.length > 0 && (
             <Link href={`/decks/${id}/study`} className="chunky inline-flex items-center bg-cobalt text-white">
               Study these cards
+            </Link>
+          )}
+          {cards.length >= 4 && (
+            <Link href={`/decks/${id}/quiz`} className="chunky inline-flex items-center bg-paper">
+              Play quiz
             </Link>
           )}
           <button onClick={removeDeck} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
