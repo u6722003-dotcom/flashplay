@@ -40,7 +40,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   const inputClass =
-    "w-full rounded-md border border-zinc-300 px-3 py-2 text-base outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20";
+    "w-full rounded-md border border-zinc-500 bg-white px-3 py-2 text-base outline-none focus:border-cobalt focus:ring-3 focus:ring-cobalt/30";
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" >
@@ -79,7 +79,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 disabled:opacity-60"
+        className="chunky bg-cobalt text-white"
       >
         {submitting ? "Please wait…" : isRegister ? "Create account" : "Log in"}
       </button>

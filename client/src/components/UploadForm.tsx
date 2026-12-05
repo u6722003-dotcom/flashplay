@@ -56,7 +56,7 @@ export function UploadForm() {
             accept={ACCEPT}
             aria-describedby="file-hint"
             onChange={(e) => pick(e.target.files?.[0] ?? null)}
-            className="rounded-md border border-zinc-300 p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
+            className="rounded-md border border-zinc-500 bg-white p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
           />
           <p id="file-hint" className="text-sm text-zinc-600">
             PDF, Word (.docx), PowerPoint (.pptx), .txt or .md, up to {MAX_MB} MB. Scanned PDFs are not supported.
@@ -69,7 +69,7 @@ export function UploadForm() {
         <button
           type="submit"
           disabled={!file || uploading}
-          className="self-start rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+          className="chunky self-start bg-cobalt text-white"
         >
           {uploading ? "Reading your file…" : "Upload"}
         </button>

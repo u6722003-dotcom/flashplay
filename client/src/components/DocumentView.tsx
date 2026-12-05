@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type DocumentSummary } from "@/lib/api";
+import { Loading, PageError } from "./PageStatus";
 import { FILE_TYPE_LABEL, unitsLabel } from "./fileLabels";
 import { GenerateForm } from "./GenerateForm";
 
@@ -18,8 +19,8 @@ export function DocumentView() {
       .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the document"));
   }, [id]);
 
-  if (error) return <p role="alert" className="text-red-800">{error}</p>;
-  if (!doc) return <p className="text-zinc-600">Loading…</p>;
+  if (error) return <PageError message={error} />;
+  if (!doc) return <Loading />;
 
   return (
     <div className="flex flex-col gap-6">

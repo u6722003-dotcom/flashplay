@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, type AnswerFeedback, type Card, type Deck, type QuizResult, type QuizStart } from "@/lib/api";
+import { Loading, PageError } from "./PageStatus";
 import { useRefreshUser } from "./UserProvider";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -118,8 +119,8 @@ export function QuizPlayer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [choose]);
 
-  if (error && !deck) return <p role="alert" className="text-red-800">{error}</p>;
-  if (!deck) return <p className="text-zinc-600">Loading…</p>;
+  if (error && !deck) return <PageError message={error} />;
+  if (!deck) return <Loading />;
 
   // Start screen
   if (!quiz || !question) {

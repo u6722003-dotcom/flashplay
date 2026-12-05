@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { api, ApiError, type Card } from "@/lib/api";
 
-const field = "w-full rounded-md border border-zinc-300 px-3 py-1.5 text-sm outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20";
+const field = "w-full rounded-md border border-zinc-500 bg-white px-3 py-1.5 text-sm outline-none focus:border-cobalt focus:ring-3 focus:ring-cobalt/30";
 
 // One card on the deck page: shows it, or an edit form, with a delete button.
 export function CardItem({
@@ -82,10 +82,10 @@ export function CardItem({
           </div>
           {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">
+            <button type="submit" disabled={busy} className="rounded-md border-2 border-ink bg-cobalt px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60">
               Save
             </button>
-            <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm">
+            <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-zinc-500 px-3 py-1.5 text-sm">
               Cancel
             </button>
           </div>
@@ -114,10 +114,10 @@ export function CardItem({
       )}
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       <div className="flex gap-2">
-        <button onClick={() => setEditing(true)} disabled={busy} className="rounded-md border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100">
+        <button onClick={() => setEditing(true)} disabled={busy} className="rounded-md border border-zinc-500 px-3 py-1 text-sm hover:bg-zinc-100">
           Edit
         </button>
-        <button onClick={remove} disabled={busy} className="rounded-md border border-zinc-300 px-3 py-1 text-sm text-red-800 hover:bg-red-50">
+        <button onClick={remove} disabled={busy} className="rounded-md border border-zinc-500 px-3 py-1 text-sm text-red-800 hover:bg-red-50">
           Delete
         </button>
       </div>

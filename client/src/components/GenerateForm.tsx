@@ -41,7 +41,7 @@ export function GenerateForm({ documentId }: { documentId: string }) {
         <legend className="mb-1 font-medium">Number of cards</legend>
         <div className="flex gap-2">
           {COUNTS.map((n) => (
-            <label key={n} className="flex cursor-pointer items-center gap-2 rounded-md border border-zinc-300 px-3 py-1.5 has-checked:border-zinc-900 has-checked:bg-zinc-900 has-checked:text-white">
+            <label key={n} className="flex cursor-pointer items-center gap-2 rounded-md border border-zinc-500 px-3 py-1.5 has-checked:border-cobalt has-checked:bg-cobalt has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt">
               <input type="radio" name="count" value={n} checked={count === n} onChange={() => setCount(n)} className="sr-only" />
               {n}
             </label>
@@ -53,7 +53,7 @@ export function GenerateForm({ documentId }: { documentId: string }) {
         <legend className="mb-1 font-medium">Difficulty</legend>
         {DIFFICULTIES.map((d) => (
           <label key={d.value} className="flex cursor-pointer items-baseline gap-2">
-            <input type="radio" name="difficulty" value={d.value} checked={difficulty === d.value} onChange={() => setDifficulty(d.value)} />
+            <input type="radio" className="accent-cobalt" name="difficulty" value={d.value} checked={difficulty === d.value} onChange={() => setDifficulty(d.value)} />
             <span className="font-medium">{d.label}</span>
             <span className="text-sm text-zinc-600">{d.hint}</span>
           </label>
@@ -66,7 +66,7 @@ export function GenerateForm({ documentId }: { documentId: string }) {
         <button
           type="submit"
           disabled={generating}
-          className="rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 disabled:opacity-60"
+          className="chunky self-start bg-cobalt text-white"
         >
           {generating ? "Generating flashcards…" : "Generate flashcards"}
         </button>

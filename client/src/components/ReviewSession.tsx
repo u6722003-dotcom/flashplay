@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type ReviewCard } from "@/lib/api";
+import { Loading, PageError } from "./PageStatus";
 import { FlashcardRound } from "./FlashcardRound";
 
 // /review: "Review mistakes" (F7). Every card answered wrong (or "I didn't know"), from all
@@ -23,8 +24,8 @@ export function ReviewSession() {
     setRemaining(res.remaining);
   }, []);
 
-  if (error) return <p role="alert" className="text-red-800">{error}</p>;
-  if (!cards) return <p className="text-zinc-600">Loading…</p>;
+  if (error) return <PageError message={error} />;
+  if (!cards) return <Loading />;
   if (cards.length === 0) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">

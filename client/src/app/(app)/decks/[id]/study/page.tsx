@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Loading } from "@/components/PageStatus";
 import { StudySession } from "@/components/StudySession";
 
 export const metadata: Metadata = { title: "Study · FlashPlay" };
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Study · FlashPlay" };
 // StudySession reads the deck id from the URL, which needs a Suspense boundary (Next.js 16).
 export default function StudyPage() {
   return (
-    <Suspense fallback={<p className="text-zinc-600">Loading…</p>}>
+    <Suspense fallback={<Loading />}>
       <StudySession />
     </Suspense>
   );

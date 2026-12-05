@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
-      <Link href="/" className="text-2xl font-bold tracking-tight">FlashPlay</Link>
+      <Link href="/" className="text-3xl font-black tracking-tight">FlashPlay</Link>
       {children}
     </main>
   );

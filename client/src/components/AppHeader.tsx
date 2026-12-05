@@ -12,7 +12,7 @@ const links = [
   { href: "/review", label: "Review" },
 ];
 const linkClass =
-  "text-sm text-zinc-600 hover:text-zinc-900 aria-[current=page]:font-medium aria-[current=page]:text-zinc-900";
+  "text-sm text-zinc-700 underline-offset-4 hover:text-ink hover:underline aria-[current=page]:font-bold aria-[current=page]:text-ink";
 
 // Reads the URL to highlight the current page, so it sits inside <Suspense> (Next.js 16 requirement).
 function NavLinks() {
@@ -35,9 +35,9 @@ export function AppHeader() {
   }
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-4">
       <nav aria-label="Main" className="flex items-center gap-5">
-        <Link href="/dashboard" className="text-xl font-bold tracking-tight">FlashPlay</Link>
+        <Link href="/dashboard" className="text-xl font-black tracking-tight">FlashPlay</Link>
         <Suspense
           fallback={links.map((link) => (
             <Link key={link.href} href={link.href} className={linkClass}>{link.label}</Link>
@@ -47,8 +47,10 @@ export function AppHeader() {
         </Suspense>
       </nav>
       <div className="flex items-center gap-4">
-        <span className="min-w-16 text-right text-sm text-zinc-700">{user ? `${user.points} points` : " "}</span>
-        <button onClick={logout} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100">
+        <span className="min-w-16 rounded-full border-2 border-ink bg-banana px-3 py-0.5 text-center text-sm font-bold tabular-nums">
+          {user ? `${user.points} points` : " "}
+        </span>
+        <button onClick={logout} className="rounded-md border border-zinc-500 px-3 py-1.5 text-sm hover:bg-zinc-100">
           Log out
         </button>
       </div>

@@ -16,7 +16,7 @@ const deckSchema = new Schema(
     },
     provider: { type: String }, // "mock" or the AI model name, for the report
     cardCount: { type: Number, default: 0 },
-    bestScore: { type: Number }, // best quiz percentage (M5)
+    bestScore: { type: Number }, // best quiz percentage, updated when a quiz is finished
   },
   { timestamps: true },
 );

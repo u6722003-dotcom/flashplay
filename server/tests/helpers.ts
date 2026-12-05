@@ -21,7 +21,8 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
 }
 
 export function testApp(overrides: Partial<Env> = {}, aiProvider?: AiProvider) {
-  const env = testEnv({ AI_MOCK: true, AI_MOCK_DELAY_MS: 0, ...overrides });
+  // Tests register many users from one address, so the sign-up limit is raised unless a test sets it.
+  const env = testEnv({ AI_MOCK: true, AI_MOCK_DELAY_MS: 0, REGISTER_RATE_LIMIT: 1000, ...overrides });
   return aiProvider ? createApp(env, aiProvider) : createApp(env);
 }
 

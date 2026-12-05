@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Deck, type DocumentSummary, type UserStats } from "@/lib/api";
+import { Loading } from "./PageStatus";
 import { FILE_TYPE_LABEL, unitsLabel } from "./fileLabels";
 import { useUser } from "./UserProvider";
 
@@ -36,13 +37,13 @@ export function Dashboard() {
           <h1 className="text-2xl font-semibold">{user ? `Welcome, ${user.name}` : "Welcome"}</h1>
           <p className="mt-1 text-zinc-600">Upload study material to turn it into flashcards.</p>
         </div>
-        <Link href="/upload" className="rounded-md bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700">
+        <Link href="/upload" className="chunky inline-flex items-center bg-cobalt text-white">
           Upload a document
         </Link>
       </section>
 
       {error && <p role="alert" className="text-red-800">{error}</p>}
-      {loading && <p className="text-zinc-600">Loading…</p>}
+      {loading && <Loading label="Loading your dashboard…" />}
 
       {stats && (
         <section aria-labelledby="stats-heading" className="flex flex-col gap-3">

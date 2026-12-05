@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, type QuizResult } from "@/lib/api";
+import { Loading, PageError } from "./PageStatus";
 
 // /quizzes/[id]: score, points and every question that was wrong or skipped, with the
 // right answer, the explanation and the passage from the material.
@@ -18,8 +19,8 @@ export function QuizResultView() {
       .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the results"));
   }, [id]);
 
-  if (error) return <p role="alert" className="text-red-800">{error}</p>;
-  if (!result) return <p className="text-zinc-600">Loading…</p>;
+  if (error) return <PageError message={error} />;
+  if (!result) return <Loading />;
 
   const message =
     result.percentage === 100 ? "Perfect score." : result.percentage >= 70 ? "Well done." : "Keep practising: the cards below are now marked for review.";

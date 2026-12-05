@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, type Card, type Deck, type DeckProgress } from "@/lib/api";
+import { Loading, PageError } from "./PageStatus";
 import { CardItem } from "./CardItem";
 
 // /decks/[id]: the generated cards, with rename, edit and delete.
@@ -48,8 +49,8 @@ export function DeckView() {
     }
   }
 
-  if (error && !deck) return <p role="alert" className="text-red-800">{error}</p>;
-  if (!deck) return <p className="text-zinc-600">Loading…</p>;
+  if (error && !deck) return <PageError message={error} />;
+  if (!deck) return <Loading />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,9 +58,9 @@ export function DeckView() {
         {renaming ? (
           <form onSubmit={rename} className="flex flex-wrap gap-2">
             <label htmlFor="title" className="sr-only">Deck title</label>
-            <input id="title" name="title" defaultValue={deck.title} required maxLength={120} autoFocus className="min-w-64 flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-lg" />
-            <button type="submit" className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white">Save</button>
-            <button type="button" onClick={() => setRenaming(false)} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm">Cancel</button>
+            <input id="title" name="title" defaultValue={deck.title} required maxLength={120} autoFocus className="min-w-64 flex-1 rounded-md border border-zinc-500 bg-white px-3 py-1.5 text-lg" />
+            <button type="submit" className="rounded-md border-2 border-ink bg-cobalt px-3 py-1.5 text-sm font-semibold text-white">Save</button>
+            <button type="button" onClick={() => setRenaming(false)} className="rounded-md border border-zinc-500 px-3 py-1.5 text-sm">Cancel</button>
           </form>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
@@ -89,7 +90,7 @@ export function DeckView() {
               Play quiz
             </Link>
           )}
-          <button onClick={removeDeck} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
+          <button onClick={removeDeck} className="rounded-md border border-zinc-500 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
             Delete deck
           </button>
         </div>

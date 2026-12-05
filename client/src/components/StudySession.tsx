@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type Card, type Deck } from "@/lib/api";
+import { Loading, PageError } from "./PageStatus";
 import { FlashcardRound } from "./FlashcardRound";
 
 // /decks/[id]/study: the deck's cards as flip cards (the round itself is FlashcardRound).
@@ -29,8 +30,8 @@ export function StudySession() {
     [id],
   );
 
-  if (error) return <p role="alert" className="text-red-800">{error}</p>;
-  if (!deck) return <p className="text-zinc-600">Loading…</p>;
+  if (error) return <PageError message={error} />;
+  if (!deck) return <Loading />;
   if (cards.length === 0) {
     return (
       <p className="text-zinc-700">

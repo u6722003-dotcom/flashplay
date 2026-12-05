@@ -93,6 +93,17 @@ describe("POST /api/auth/login", () => {
     expect(third.status).toBe(429);
     expect(third.body.error.code).toBe("RATE_LIMITED");
   });
+
+  it("limits how many accounts one address can create", async () => {
+    const limitedApp = testApp({ REGISTER_RATE_LIMIT: 2 });
+    const register = (n: number) =>
+      request(limitedApp).post("/api/auth/register").send({ name: "Tester", email: `limit${n}@example.com`, password: "test-password-1" });
+    expect((await register(1)).status).toBe(201);
+    expect((await register(2)).status).toBe(201);
+    const third = await register(3);
+    expect(third.status).toBe(429);
+    expect(third.body.error.code).toBe("RATE_LIMITED");
+  });
 });
 
 describe("GET /api/auth/me and logout", () => {

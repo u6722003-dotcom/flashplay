@@ -16,7 +16,7 @@ const registerSchema = z.object({
 
 const loginSchema = z.object({
   email: z.email("must be a valid e-mail address").trim().toLowerCase(),
-  password: z.string().min(1, "is required"),
+  password: z.string().min(1, "is required").max(200, "is too long"),
 });
 
 export function authRouter(env: Env) {
@@ -44,7 +44,18 @@ export function authRouter(env: Env) {
     },
   });
 
-  router.post("/register", validateBody(registerSchema), async (req, res) => {
+  // Stops one address from creating accounts in bulk (spam, filling the database).
+  const registerLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: env.REGISTER_RATE_LIMIT,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: () => {
+      throw new HttpError(429, "RATE_LIMITED", "Too many new accounts from this network. Try again in an hour.");
+    },
+  });
+
+  router.post("/register", registerLimiter, validateBody(registerSchema), async (req, res) => {
     const user = await registerUser(req.body);
     res.cookie(TOKEN_COOKIE, signToken(user.id, env.JWT_SECRET), cookieOptions);
     res.status(201).json({ user: toPublicUser(user) });

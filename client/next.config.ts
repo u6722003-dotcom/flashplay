@@ -14,6 +14,21 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  poweredByHeader: false, // do not advertise the framework
+  // Basic security headers on every page (the API sets its own with helmet).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" }, // no guessing of file types
+          { key: "X-Frame-Options", value: "DENY" }, // the app cannot be framed (clickjacking)
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   // The browser calls /api/... on the Next.js origin; Next.js forwards it to Express.
   // Same origin means cookies just work and no CORS setup is needed.
   async rewrites() {

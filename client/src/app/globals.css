@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fdf6ec; /* paper */
+  --foreground: #101014; /* ink */
 }
 
 @theme inline {
@@ -17,8 +17,8 @@
   --color-banana: #ffd100;
 }
 
-/* Light theme only. The playful-color look is used on the study and quiz screens first;
-   the rest of the app follows in M7 (polish). */
+/* Light theme only, in the playful-color direction (docs/decisions.md): paper background,
+   ink text, cobalt for main actions, banana for answers and highlights. */
 
 body {
   background: var(--background);
