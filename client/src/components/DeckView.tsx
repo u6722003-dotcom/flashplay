@@ -1,0 +1,96 @@
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { api, ApiError, type Card, type Deck } from "@/lib/api";
+import { CardItem } from "./CardItem";
+
+// /decks/[id]: the generated cards, with rename, edit and delete.
+export function DeckView() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
+
+  useEffect(() => {
+    api<{ deck: Deck; cards: Card[] }>(`/decks/${id}`)
+      .then((data) => {
+        setDeck(data.deck);
+        setCards(data.cards);
+      })
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the deck"));
+  }, [id]);
+
+  async function rename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const title = String(new FormData(event.currentTarget).get("title") ?? "");
+    try {
+      const { deck: updated } = await api<{ deck: Deck }>(`/decks/${id}`, { method: "PATCH", body: { title } });
+      setDeck(updated);
+      setRenaming(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not rename the deck");
+    }
+  }
+
+  async function removeDeck() {
+    if (!window.confirm("Delete this deck and all its cards? This cannot be undone.")) return;
+    try {
+      await api(`/decks/${id}`, { method: "DELETE" });
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not delete the deck");
+    }
+  }
+
+  if (error && !deck) return <p role="alert" className="text-red-800">{error}</p>;
+  if (!deck) return <p className="text-zinc-600">Loading…</p>;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2">
+        {renaming ? (
+          <form onSubmit={rename} className="flex flex-wrap gap-2">
+            <label htmlFor="title" className="sr-only">Deck title</label>
+            <input id="title" name="title" defaultValue={deck.title} required maxLength={120} autoFocus className="min-w-64 flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-lg" />
+            <button type="submit" className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white">Save</button>
+            <button type="button" onClick={() => setRenaming(false)} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm">Cancel</button>
+          </form>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold">{deck.title}</h1>
+            <button onClick={() => setRenaming(true)} className="text-sm text-zinc-600 underline">Rename</button>
+          </div>
+        )}
+        <p className="text-sm text-zinc-600">
+          {cards.length} {cards.length === 1 ? "card" : "cards"} · {deck.settings.difficulty} difficulty
+          {cards.length < deck.settings.count && ` · ${deck.settings.count} requested; only cards that passed the quality checks were kept`}
+        </p>
+        {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        <div className="flex gap-2">
+          <button onClick={removeDeck} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
+            Delete deck
+          </button>
+        </div>
+      </section>
+
+      {cards.length === 0 ? (
+        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-zinc-600">This deck has no cards left.</p>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {cards.map((card, i) => (
+            <CardItem
+              key={card.id}
+              card={card}
+              number={i + 1}
+              onChange={(updated) => setCards((all) => all.map((c) => (c.id === updated.id ? updated : c)))}
+              onDelete={(cardId) => setCards((all) => all.filter((c) => c.id !== cardId))}
+            />
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

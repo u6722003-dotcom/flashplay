@@ -50,3 +50,28 @@ export type DocumentSummary = {
   preview: string;
   createdAt: string;
 };
+
+export type Deck = {
+  id: string;
+  documentId: string;
+  title: string;
+  status: "generating" | "ready" | "failed";
+  error: string | null;
+  settings: { count: 10 | 20 | 30; difficulty: "easy" | "mixed" | "hard" };
+  cardCount: number;
+  bestScore: number | null;
+  createdAt: string;
+};
+
+export type Card = {
+  id: string;
+  deckId: string;
+  question: string;
+  answer: string;
+  distractors: string[];
+  explanation: string;
+  sourceExcerpt: string;
+  sourceLocation: string;
+  difficulty: "easy" | "medium" | "hard";
+  edited: boolean;
+};

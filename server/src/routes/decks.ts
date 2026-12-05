@@ -1,0 +1,50 @@
+import { Router } from "express";
+import { z } from "zod";
+import type { Env } from "../config/env.js";
+import { toCardDto } from "../db/models/Card.js";
+import { DIFFICULTIES, toDeckSummary } from "../db/models/Deck.js";
+import { requireAuth } from "../middleware/auth.js";
+import { validateBody } from "../middleware/validate.js";
+import type { AiProvider } from "../services/ai/schema.js";
+import { createDeck, deleteDeck, getDeckWithCards, listDecks, renameDeck } from "../services/decks.js";
+
+const createSchema = z.object({
+  documentId: z.string().min(1, "is required"),
+  title: z.string().trim().max(120).optional(),
+  count: z.union([z.literal(10), z.literal(20), z.literal(30)], "must be 10, 20 or 30"),
+  difficulty: z.enum(DIFFICULTIES, "must be easy, mixed or hard"),
+});
+const renameSchema = z.object({ title: z.string().trim().min(1, "is required").max(120) });
+
+export function decksRouter(env: Env, provider: AiProvider) {
+  const router = Router();
+  router.use(requireAuth(env.JWT_SECRET));
+
+  // POST /api/decks: generate a deck from an uploaded document (waits for the AI)
+  router.post("/", validateBody(createSchema), async (req, res) => {
+    const { deck, cards } = await createDeck(req.userId!, req.body, provider, env.GENERATION_LIMIT_PER_HOUR);
+    res.status(201).json({ deck: toDeckSummary(deck), cards: cards.map(toCardDto) });
+  });
+
+  router.get("/", async (req, res) => {
+    const decks = await listDecks(req.userId!);
+    res.json({ decks: decks.map(toDeckSummary) });
+  });
+
+  router.get("/:id", async (req, res) => {
+    const { deck, cards } = await getDeckWithCards(req.userId!, String(req.params.id));
+    res.json({ deck: toDeckSummary(deck), cards: cards.map(toCardDto) });
+  });
+
+  router.patch("/:id", validateBody(renameSchema), async (req, res) => {
+    const deck = await renameDeck(req.userId!, String(req.params.id), req.body.title);
+    res.json({ deck: toDeckSummary(deck) });
+  });
+
+  router.delete("/:id", async (req, res) => {
+    await deleteDeck(req.userId!, String(req.params.id));
+    res.status(204).end();
+  });
+
+  return router;
+}

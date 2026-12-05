@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Pages that need an account. Later milestones add /decks, /quiz and /review.
+// Pages that need an account. Later milestones add /quiz and /review.
 export const config = {
-  matcher: ["/dashboard/:path*", "/upload/:path*"],
+  matcher: ["/dashboard/:path*", "/upload/:path*", "/documents/:path*", "/decks/:path*"],
 };

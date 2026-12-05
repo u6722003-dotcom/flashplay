@@ -1,4 +1,5 @@
 import { Schema, model, Types, type InferSchemaType, type HydratedDocument } from "mongoose";
+import { stripMarkers } from "../../services/extraction/index.js";
 
 export const FILE_TYPES = ["pdf", "docx", "pptx", "txt", "md"] as const;
 export type FileType = (typeof FILE_TYPES)[number];
@@ -31,7 +32,7 @@ export function toDocumentSummary(doc: DocumentDoc) {
     units: doc.units,
     chars: doc.text.length,
     truncated: doc.truncated,
-    preview: doc.text.slice(0, 400),
+    preview: stripMarkers(doc.text.slice(0, 600)).slice(0, 400),
     createdAt: doc.createdAt,
   };
 }

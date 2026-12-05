@@ -22,7 +22,7 @@ export function documentsRouter(env: Env) {
   });
 
   router.get("/:id", async (req, res) => {
-    const doc = await findDocument(req.userId!, req.params.id);
+    const doc = await findDocument(req.userId!, String(req.params.id));
     if (!doc) throw new HttpError(404, "NOT_FOUND", "Document not found");
     res.json({ document: toDocumentSummary(doc) });
   });

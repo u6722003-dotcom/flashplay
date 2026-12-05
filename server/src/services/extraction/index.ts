@@ -68,7 +68,11 @@ async function extractPdf(buffer: Buffer) {
     throw new HttpError(413, "FILE_TOO_LARGE", `PDFs can have at most ${MAX_PDF_PAGES} pages.`);
   }
   const { totalPages, text } = await extractPdfText(pdf, { mergePages: false });
-  const pages = (text as string[]).map(cleanText).filter(Boolean);
+  // "[page N]" markers let the AI say where each answer comes from.
+  const pages = (text as string[])
+    .map((pageText, i) => ({ n: i + 1, text: cleanText(pageText) }))
+    .filter((p) => p.text)
+    .map((p) => `[page ${p.n}]\n${p.text}`);
   return { units: totalPages, text: pages.join("\n\n") };
 }
 
@@ -91,14 +95,14 @@ async function extractPptx(buffer: Buffer) {
   if (slideFiles.length === 0) throw unreadable("PowerPoint");
 
   const slides: string[] = [];
-  for (const name of slideFiles) {
+  for (const [i, name] of slideFiles.entries()) {
     const xml = await zip.file(name)!.async("string");
     // Each <a:p> is a paragraph; the <a:t> runs inside it are its text.
     const paragraphs = [...xml.matchAll(/<a:p[ >][\s\S]*?<\/a:p>/g)].map((p) =>
       [...p[0].matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((t) => decodeXml(t[1])).join(""),
     );
     const slideText = cleanText(paragraphs.join("\n"));
-    if (slideText) slides.push(slideText);
+    if (slideText) slides.push(`[slide ${i + 1}]\n${slideText}`);
   }
   return { units: slideFiles.length, text: slides.join("\n\n") };
 }
@@ -114,6 +118,11 @@ function decodeXml(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
+// Removes the "[page N]" / "[slide N]" markers, for counting and previews.
+export function stripMarkers(text: string): string {
+  return text.replace(/^\[(?:page|slide) \d+\]\n?/gm, "");
+}
+
 export async function extractDocument(fileName: string, buffer: Buffer): Promise<Extracted> {
   const fileType = detectFileType(fileName, buffer);
   const result =
@@ -125,14 +134,15 @@ export async function extractDocument(fileName: string, buffer: Buffer): Promise
           ? await extractPptx(buffer)
           : { units: 1, text: cleanText(buffer.toString("utf8")) };
 
-  if (fileType === "pdf" && result.text.length < Math.max(MIN_CHARS, result.units * MIN_CHARS_PER_PDF_PAGE)) {
+  const realChars = stripMarkers(result.text).length; // markers do not count as text
+  if (fileType === "pdf" && realChars < Math.max(MIN_CHARS, result.units * MIN_CHARS_PER_PDF_PAGE)) {
     throw new HttpError(
       400,
       "EMPTY_DOCUMENT",
       "Almost no text was found in this PDF. Scanned PDFs (pages saved as images) are not supported; use a PDF with selectable text.",
     );
   }
-  if (result.text.length < MIN_CHARS) {
+  if (realChars < MIN_CHARS) {
     throw new HttpError(400, "EMPTY_DOCUMENT", "This file has too little text to make flashcards from (at least a short paragraph is needed).");
   }
   return { fileType, ...result };

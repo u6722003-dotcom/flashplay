@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api, ApiError, type DocumentSummary } from "@/lib/api";
 import { FILE_TYPE_LABEL, unitsLabel } from "./fileLabels";
+import { GenerateForm } from "./GenerateForm";
 
 const MAX_MB = 10; // same limit as the server (MAX_UPLOAD_MB); the server has the final say
 const ACCEPT = ".pdf,.docx,.pptx,.txt,.md";
@@ -89,10 +90,14 @@ export function UploadForm() {
             {result.preview}
             {result.chars > result.preview.length && "…"}
           </blockquote>
-          <p className="text-sm text-zinc-600">
-            Flashcard generation comes next.{" "}
-            <Link href="/dashboard" className="font-medium text-zinc-900 underline">Back to dashboard</Link>
-          </p>
+        </section>
+      )}
+
+      {result && (
+        <section aria-labelledby="generate-heading" className="flex flex-col gap-3">
+          <h2 id="generate-heading" className="text-lg font-semibold">Make flashcards</h2>
+          <GenerateForm documentId={result.id} />
+          <Link href="/dashboard" className="text-sm text-zinc-600 underline">Back to dashboard</Link>
         </section>
       )}
     </div>

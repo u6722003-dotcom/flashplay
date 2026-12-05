@@ -20,6 +20,14 @@ describe("extractDocument", () => {
     expect(result.text.length).toBeGreaterThan(200);
   });
 
+  it("marks pages and slides so answers can cite them", async () => {
+    const pdf = await extractDocument("sample.pdf", fixture("sample.pdf"));
+    const pptx = await extractDocument("sample.pptx", fixture("sample.pptx"));
+    expect(pdf.text).toMatch(/^\[page 1\]\n/);
+    expect(pdf.text).toContain("\n\n[page 2]\n");
+    expect(pptx.text).toContain("[slide 3]\nPhotosynthesis part 3");
+  });
+
   it("keeps PowerPoint slide titles and decodes XML entities", async () => {
     const result = await extractDocument("sample.pptx", fixture("sample.pptx"));
     expect(result.text).toContain("Photosynthesis part 1 & summary");

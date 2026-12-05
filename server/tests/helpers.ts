@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { loadEnv, type Env } from "../src/config/env.js";
 import { createApp } from "../src/app.js";
+import type { AiProvider } from "../src/services/ai/schema.js";
 import { connectDb } from "../src/db/connect.js";
 
 // Reads server/.env for the cluster address, then overrides what tests need.
@@ -19,8 +20,9 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
   };
 }
 
-export function testApp(overrides: Partial<Env> = {}) {
-  return createApp(testEnv(overrides));
+export function testApp(overrides: Partial<Env> = {}, aiProvider?: AiProvider) {
+  const env = testEnv({ AI_MOCK: true, AI_MOCK_DELAY_MS: 0, ...overrides });
+  return aiProvider ? createApp(env, aiProvider) : createApp(env);
 }
 
 export async function connectTestDb() {
