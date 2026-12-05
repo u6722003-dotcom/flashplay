@@ -7,7 +7,7 @@ async function main() {
   await connectDb(env.MONGODB_URI, env.MONGODB_DB_NAME);
   console.log("MongoDB connected");
 
-  const server = createApp().listen(env.PORT, () => {
+  const server = createApp(env).listen(env.PORT, () => {
     console.log(`API listening on http://localhost:${env.PORT}`);
   });
 

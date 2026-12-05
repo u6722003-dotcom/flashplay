@@ -1,17 +1,9 @@
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
-import { createApp } from "../src/app.js";
-import { connectDb, disconnectDb } from "../src/db/connect.js";
+import { disconnectDb } from "../src/db/connect.js";
+import { connectTestDb, testApp } from "./helpers.js";
 
-// Tests read server/.env for the cluster address, but always use a separate
-// database ("flashplay-test") so they never touch development data.
-try {
-  process.loadEnvFile(".env");
-} catch {
-  // no .env file: MONGODB_URI must come from the environment
-}
-const TEST_DB_URI = process.env.MONGODB_URI ?? "";
-const app = createApp();
+const app = testApp();
 
 describe("GET /api/health", () => {
   afterAll(disconnectDb);
@@ -23,7 +15,7 @@ describe("GET /api/health", () => {
   });
 
   it("returns 200 when the database is connected", async () => {
-    await connectDb(TEST_DB_URI, "flashplay-test");
+    await connectTestDb();
     const res = await request(app).get("/api/health");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, db: "up" });
