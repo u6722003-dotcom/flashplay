@@ -10,13 +10,25 @@ import { cardsRouter } from "./routes/cards.js";
 import { quizzesRouter } from "./routes/quizzes.js";
 import { reviewRouter } from "./routes/review.js";
 import { statsRouter } from "./routes/stats.js";
+import { usersRouter } from "./routes/users.js";
+import { friendsRouter } from "./routes/friends.js";
+import { groupsRouter } from "./routes/groups.js";
+import { challengesRouter } from "./routes/challenges.js";
+import { createGoogleClient, type GoogleClient } from "./services/google.js";
+import { createMailer, type Mailer } from "./services/mailer.js";
 import { createAiProvider } from "./services/ai/index.js";
 import type { AiProvider } from "./services/ai/schema.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 
 // Builds the Express app without starting it, so tests can use it directly.
-// The AI provider can be passed in, so tests can use a fake one.
-export function createApp(env: Env, aiProvider: AiProvider = createAiProvider(env)) {
+// The outside services (AI, e-mail, Google) can be passed in, so tests can use fake ones.
+export function createApp(
+  env: Env,
+  aiProvider: AiProvider = createAiProvider(env),
+  outside: { mailer?: Mailer; google?: GoogleClient } = {},
+) {
+  const mailer = outside.mailer ?? createMailer(env);
+  const google = outside.google ?? createGoogleClient(env);
   const app = express();
   app.use(helmet()); // safe default security headers
   app.set("trust proxy", env.TRUST_PROXY); // real client IP behind the proxies (for the rate limits)
@@ -30,13 +42,17 @@ export function createApp(env: Env, aiProvider: AiProvider = createAiProvider(en
   app.use(cookieParser());
 
   app.use("/api/health", healthRouter);
-  app.use("/api/auth", authRouter(env));
+  app.use("/api/auth", authRouter(env, mailer, google));
   app.use("/api/documents", documentsRouter(env));
   app.use("/api/decks", decksRouter(env, aiProvider));
   app.use("/api/cards", cardsRouter(env));
   app.use("/api/quizzes", quizzesRouter(env));
   app.use("/api/review", reviewRouter(env));
   app.use("/api/stats", statsRouter(env));
+  app.use("/api/users", usersRouter(env));
+  app.use("/api/friends", friendsRouter(env, mailer));
+  app.use("/api/groups", groupsRouter(env));
+  app.use("/api/challenges", challengesRouter(env));
 
   app.use(notFound);
   app.use(errorHandler);

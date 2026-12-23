@@ -11,9 +11,11 @@ import { CardModel } from "../src/db/models/Card.js";
 import { CardStatModel } from "../src/db/models/CardStat.js";
 import { DeckModel } from "../src/db/models/Deck.js";
 import { DocumentModel } from "../src/db/models/Document.js";
+import { FriendshipModel } from "../src/db/models/Friendship.js";
 import { QuizAttemptModel } from "../src/db/models/QuizAttempt.js";
 import { UserModel } from "../src/db/models/User.js";
 import { registerUser } from "../src/services/auth.js";
+import { listGroups, removeMember } from "../src/services/groups.js";
 import { answerQuestion, finishQuiz, startQuiz } from "../src/services/quizzes.js";
 import { recordAnswers } from "../src/services/study.js";
 import { DEMO_DECKS } from "./demo-content.js";
@@ -37,6 +39,8 @@ try {
   } else {
     if (existing) {
       const userId = existing._id;
+      for (const group of await listGroups(existing.id)) await removeMember(existing.id, group.id, existing.id);
+      await FriendshipModel.deleteMany({ $or: [{ requesterId: userId }, { recipientId: userId }] });
       await Promise.all(
         [QuizAttemptModel, CardStatModel, CardModel, DeckModel, DocumentModel].map((m) => (m as typeof CardModel).deleteMany({ userId })),
       );
@@ -46,6 +50,8 @@ try {
 
     const user = await registerUser({ name: "Demo Student", email, password });
     const userId = user.id as string;
+    // Its made-up address can never receive the confirm link, and the demo needs friends.
+    await UserModel.updateOne({ _id: userId }, { $set: { emailVerified: true } });
     const owner = new Types.ObjectId(userId);
 
     const decks = [];
@@ -84,7 +90,7 @@ try {
       const quiz = await startQuiz(userId, deckId, count);
       for (const [i, q] of quiz.questions.entries()) {
         const card = cardList.find((c) => String(c._id) === q.cardId)!;
-        const right = q.options.indexOf(card.answer);
+        const right = q.options!.indexOf(card.answer);
         await answerQuestion(userId, quiz.attemptId, { cardId: q.cardId, chosenIndex: wrongAt.includes(i) ? (right + 1) % 4 : right, timeMs: 6000 });
       }
       return finishQuiz(userId, quiz.attemptId);

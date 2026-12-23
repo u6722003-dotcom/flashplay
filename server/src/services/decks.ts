@@ -4,6 +4,10 @@ import { CardModel } from "../db/models/Card.js";
 import { CardStatModel } from "../db/models/CardStat.js";
 import { QuizAttemptModel } from "../db/models/QuizAttempt.js";
 import { DeckModel } from "../db/models/Deck.js";
+import { GroupModel } from "../db/models/Group.js";
+import { UserModel } from "../db/models/User.js";
+import { getReadableDeck } from "./access.js";
+import { percentage } from "./scoring.js";
 import { findDocument } from "./documents.js";
 import { HttpError } from "../lib/httpError.js";
 import { generateItems } from "./ai/generate.js";
@@ -62,10 +66,18 @@ export async function getDeck(userId: string, deckId: string) {
   return deck;
 }
 
+// The owner, or a member of a group the deck is shared with. Members see their own best
+// score, not the owner's, and never the owner's document id.
 export async function getDeckWithCards(userId: string, deckId: string) {
-  const deck = await getDeck(userId, deckId);
-  const cards = await CardModel.find({ deckId: deck._id, userId }).sort({ createdAt: 1, _id: 1 });
-  return { deck, cards };
+  const deck = await getReadableDeck(userId, deckId);
+  const cards = await CardModel.find({ deckId: deck._id }).sort({ createdAt: 1, _id: 1 });
+  if (String(deck.userId) === userId) return { deck, cards, access: { isOwner: true, ownerName: null } };
+  const [owner, attempts] = await Promise.all([
+    UserModel.findById(deck.userId, { name: 1 }),
+    QuizAttemptModel.find({ userId, deckId: deck._id, status: "finished" }, { score: 1, total: 1 }),
+  ]);
+  const bestScore = attempts.length ? Math.max(...attempts.map((a) => percentage(a.score, a.total))) : null;
+  return { deck, cards, access: { isOwner: false, ownerName: owner?.name ?? "a group member", bestScore, documentId: null } };
 }
 
 export async function renameDeck(userId: string, deckId: string, title: string) {
@@ -77,7 +89,8 @@ export async function renameDeck(userId: string, deckId: string, title: string) 
 export async function deleteDeck(userId: string, deckId: string) {
   const deck = await getDeck(userId, deckId);
   await QuizAttemptModel.deleteMany({ deckId: deck._id, userId });
-  await CardStatModel.deleteMany({ deckId: deck._id, userId });
+  await CardStatModel.deleteMany({ deckId: deck._id }); // also of group members who studied it
+  await GroupModel.updateMany({ "decks.deckId": deck._id }, { $pull: { decks: { deckId: deck._id } } });
   await CardModel.deleteMany({ deckId: deck._id, userId });
   await deck.deleteOne();
 }
@@ -107,6 +120,6 @@ export async function updateCard(
 export async function deleteCard(userId: string, cardId: string) {
   const card = await getCard(userId, cardId);
   await card.deleteOne();
-  await CardStatModel.deleteMany({ cardId: card._id, userId });
+  await CardStatModel.deleteMany({ cardId: card._id });
   await DeckModel.updateOne({ _id: card.deckId, userId }, { $inc: { cardCount: -1 } });
 }

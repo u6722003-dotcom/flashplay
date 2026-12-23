@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Env } from "../config/env.js";
 import { toCardDto } from "../db/models/Card.js";
 import { DIFFICULTIES, toDeckSummary } from "../db/models/Deck.js";
+import { GAME_MODES } from "../db/models/QuizAttempt.js";
 import { requireAuth } from "../middleware/auth.js";
 import { validateBody } from "../middleware/validate.js";
 import type { AiProvider } from "../services/ai/schema.js";
@@ -17,7 +18,7 @@ const createSchema = z.object({
   difficulty: z.enum(DIFFICULTIES, "must be easy, mixed or hard"),
 });
 const renameSchema = z.object({ title: z.string().trim().min(1, "is required").max(120) });
-const quizSchema = z.object({ count: z.number().int().min(4).max(30).optional() });
+const quizSchema = z.object({ count: z.number().int().min(4).max(30).optional(), mode: z.enum(GAME_MODES).optional() });
 const studySchema = z.object({
   results: z.array(z.object({ cardId: z.string().min(1), knew: z.boolean() })).min(1).max(100),
 });
@@ -38,9 +39,9 @@ export function decksRouter(env: Env, provider: AiProvider) {
   });
 
   router.get("/:id", async (req, res) => {
-    const { deck, cards } = await getDeckWithCards(req.userId!, String(req.params.id));
+    const { deck, cards, access } = await getDeckWithCards(req.userId!, String(req.params.id));
     const progress = await deckProgress(req.userId!, deck._id);
-    res.json({ deck: toDeckSummary(deck), cards: cards.map(toCardDto), progress });
+    res.json({ deck: { ...toDeckSummary(deck), ...access }, cards: cards.map(toCardDto), progress });
   });
 
   router.patch("/:id", validateBody(renameSchema), async (req, res) => {
@@ -55,9 +56,9 @@ export function decksRouter(env: Env, provider: AiProvider) {
     res.json({ updated });
   });
 
-  // POST /api/decks/:id/quizzes: start a multiple-choice quiz (10 questions by default)
+  // POST /api/decks/:id/quizzes: start a game (multiple choice with 10 questions by default)
   router.post("/:id/quizzes", validateBody(quizSchema), async (req, res) => {
-    res.status(201).json(await startQuiz(req.userId!, String(req.params.id), req.body.count ?? 10));
+    res.status(201).json(await startQuiz(req.userId!, String(req.params.id), req.body.count ?? 10, req.body.mode));
   });
 
   router.delete("/:id", async (req, res) => {

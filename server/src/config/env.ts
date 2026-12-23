@@ -12,6 +12,14 @@ const envSchema = z.object({
   // Proxies between the user and Express: 1 locally (Next.js), 2 on Vercel + Render.
   // Needed so rate limits see the real client address (see docs/run-locally.md).
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),
+  // Public address of the website, for links in e-mails and the Google sign-in return address.
+  APP_URL: z.url().default("http://localhost:3000").transform((v) => v.replace(/\/+$/, "")),
+  // E-mail through Brevo. Without a key: printed to the console in development, off in production.
+  BREVO_API_KEY: z.string().optional(),
+  MAIL_FROM: z.email().optional(), // the sender address confirmed in Brevo
+  // Sign in with Google. Without both, the button is hidden.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required (see .env.example)"),
   // Database name inside the cluster; tests use a separate one.
   MONGODB_DB_NAME: z.string().min(1).default("flashplay"),

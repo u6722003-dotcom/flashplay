@@ -1,9 +1,9 @@
 import { Types } from "mongoose";
-import { CardStatModel } from "../db/models/CardStat.js";
 import { DeckModel } from "../db/models/Deck.js";
 import { QuizAttemptModel } from "../db/models/QuizAttempt.js";
 import { UserModel } from "../db/models/User.js";
 import { percentage } from "./scoring.js";
+import { countToReview } from "./study.js";
 
 export const HISTORY_LIMIT = 20;
 
@@ -23,7 +23,7 @@ export async function userStats(userId: string) {
       { $match: { userId: owner, status: "finished" } },
       { $group: { _id: "$deckId", quizzes: { $sum: 1 }, lastPlayedAt: { $max: "$finishedAt" } } },
     ]),
-    CardStatModel.countDocuments({ userId, needsReview: true }),
+    countToReview(userId),
   ]);
 
   const decks = await DeckModel.find({ userId, _id: { $in: perDeckRows.map((r) => r._id) } }, { title: 1, bestScore: 1 });
@@ -39,6 +39,7 @@ export async function userStats(userId: string) {
       attemptId: a.id as string,
       deckId: String(a.deckId),
       deckTitle: a.deckTitle,
+      mode: a.mode,
       score: a.score,
       total: a.total,
       percentage: percentage(a.score, a.total),

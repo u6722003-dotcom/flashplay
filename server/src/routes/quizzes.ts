@@ -7,9 +7,10 @@ import { answerQuestion, finishQuiz, getResult } from "../services/quizzes.js";
 
 const answerSchema = z.object({
   cardId: z.string().min(1, "is required"),
-  chosenIndex: z.number().int().min(0).max(3),
+  chosenIndex: z.number().int().min(0).max(9).optional(), // multiple choice and matching
+  text: z.string().max(100).optional(), // fill in the blanks
   timeMs: z.number().int().min(0).max(3_600_000).optional(),
-});
+}).refine((v) => v.chosenIndex !== undefined || v.text !== undefined, "An answer is required");
 
 // /api/quizzes/:id/...  (a quiz is started from its deck: POST /api/decks/:id/quizzes)
 export function quizzesRouter(env: Env) {

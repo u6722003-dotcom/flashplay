@@ -2,8 +2,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    // Test files share one test database, so run them one after another.
-    fileParallelism: false,
-    testTimeout: 20000,
+    // Each worker has its own test database (tests/helpers.ts), so files can run side by side.
+    maxWorkers: 4,
+    testTimeout: 30000,
+    hookTimeout: 60000,
   },
 });

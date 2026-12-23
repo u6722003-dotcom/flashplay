@@ -13,9 +13,10 @@ declare global {
 export const TOKEN_COOKIE = "token";
 
 // Lets the request through only with a valid login cookie, and records who the user is.
+// One small database read per request: that is what makes "log out other devices" possible.
 export function requireAuth(jwtSecret: string): RequestHandler {
-  return (req, _res, next) => {
-    const userId = readToken(req.cookies?.[TOKEN_COOKIE], jwtSecret);
+  return async (req, _res, next) => {
+    const userId = await readToken(req.cookies?.[TOKEN_COOKIE], jwtSecret);
     if (!userId) {
       throw new HttpError(401, "UNAUTHORIZED", "Please log in");
     }
