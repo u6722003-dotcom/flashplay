@@ -1,7 +1,9 @@
 # FlashPlay
 
 AI-powered learning game: upload study materials (PDF, Word, PowerPoint, notes) and study
-them as flashcards and quizzes, with points, score tracking and review of wrong answers.
+them as flashcards and games (multiple choice, fill in the blanks, column matching), with points,
+score tracking and review of wrong answers. Add friends, share decks in class groups with a
+chat and a weekly ranking, and compete in challenges.
 
 Senior Project 1, Assumption University of Thailand.
 
@@ -38,7 +40,7 @@ The home page shows a green dot when the client, the API and the database are al
 | Folder | Command | What it does |
 |---|---|---|
 | `server/` | `npm run dev` | API with automatic restart on changes |
-| `server/` | `npm test` | API tests (use the `flashplay-test` database on the same cluster) |
+| `server/` | `npm test` | API tests (4 files at a time, each in its own `flashplay-test-N` database on the same cluster) |
 | `server/` | `npm run build` / `npm start` | Compile to `dist/` and run it |
 | `client/` | `npm run dev` | Next.js development server |
 | `client/` | `npm run build` / `npm start` | Production build and run |

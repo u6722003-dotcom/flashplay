@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { api, ApiError, type Card, type Deck, type DeckProgress } from "@/lib/api";
+import { api, ApiError, type Card, type Deck, type DeckProgress, type OpenDeck } from "@/lib/api";
 import { Loading, PageError } from "./PageStatus";
 import { CardItem } from "./CardItem";
 
@@ -11,14 +11,14 @@ import { CardItem } from "./CardItem";
 export function DeckView() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [deck, setDeck] = useState<Deck | null>(null);
+  const [deck, setDeck] = useState<OpenDeck | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
   const [progress, setProgress] = useState<DeckProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
 
   useEffect(() => {
-    api<{ deck: Deck; cards: Card[]; progress: DeckProgress }>(`/decks/${id}`)
+    api<{ deck: OpenDeck; cards: Card[]; progress: DeckProgress }>(`/decks/${id}`)
       .then((data) => {
         setDeck(data.deck);
         setCards(data.cards);
@@ -32,7 +32,7 @@ export function DeckView() {
     const title = String(new FormData(event.currentTarget).get("title") ?? "");
     try {
       const { deck: updated } = await api<{ deck: Deck }>(`/decks/${id}`, { method: "PATCH", body: { title } });
-      setDeck(updated);
+      setDeck((old) => old && { ...old, ...updated });
       setRenaming(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not rename the deck");
@@ -65,9 +65,10 @@ export function DeckView() {
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold">{deck.title}</h1>
-            <button onClick={() => setRenaming(true)} className="text-sm text-zinc-600 underline">Rename</button>
+            {deck.isOwner && <button onClick={() => setRenaming(true)} className="text-sm text-zinc-600 underline">Rename</button>}
           </div>
         )}
+        {!deck.isOwner && <p className="text-sm text-zinc-600">Shared by {deck.ownerName}. Your progress on it is your own.</p>}
         <p className="text-sm text-zinc-600">
           {cards.length} {cards.length === 1 ? "card" : "cards"} · {deck.settings.difficulty} difficulty
           {cards.length < deck.settings.count && ` · ${deck.settings.count} requested; only cards that passed the quality checks were kept`}
@@ -87,12 +88,17 @@ export function DeckView() {
           )}
           {cards.length >= 4 && (
             <Link href={`/decks/${id}/quiz`} className="chunky inline-flex items-center bg-paper">
-              Play quiz
+              Play a game
             </Link>
           )}
-          <button onClick={removeDeck} className="rounded-md border border-zinc-500 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
+          {cards.length >= 4 && (
+            <Link href={`/challenges/new?deck=${id}`} className="chunky inline-flex items-center bg-banana">
+              Challenge friends
+            </Link>
+          )}
+          {deck.isOwner && <button onClick={removeDeck} className="rounded-md border border-zinc-500 px-3 py-1.5 text-sm text-red-800 hover:bg-red-50">
             Delete deck
-          </button>
+          </button>}
         </div>
       </section>
 
@@ -105,6 +111,7 @@ export function DeckView() {
               key={card.id}
               card={card}
               number={i + 1}
+              readOnly={!deck.isOwner}
               onChange={(updated) => setCards((all) => all.map((c) => (c.id === updated.id ? updated : c)))}
               onDelete={(cardId) => setCards((all) => all.filter((c) => c.id !== cardId))}
             />

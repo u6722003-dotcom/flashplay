@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, ApiError, type Deck, type DocumentSummary, type UserStats } from "@/lib/api";
+import { api, ApiError, GAME_LABEL, type Deck, type DocumentSummary, type UserStats } from "@/lib/api";
 import { Loading } from "./PageStatus";
 import { FILE_TYPE_LABEL, unitsLabel } from "./fileLabels";
 import { useUser } from "./UserProvider";
@@ -91,6 +91,7 @@ export function Dashboard() {
                     <td className="whitespace-nowrap px-4 py-2 text-zinc-600">{dateFormat.format(new Date(quiz.finishedAt))}</td>
                     <td className="px-4 py-2">
                       <Link href={`/quizzes/${quiz.attemptId}`} className="underline-offset-2 hover:underline">{quiz.deckTitle}</Link>
+                      <span className="block text-xs text-zinc-600">{GAME_LABEL[quiz.mode]}</span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">
                       {quiz.score}/{quiz.total} ({quiz.percentage}%)

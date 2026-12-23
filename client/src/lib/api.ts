@@ -38,7 +38,70 @@ export async function api<T>(
   return data as T;
 }
 
-export type User = { id: string; name: string; email: string; points: number };
+export const errorText = (err: unknown, fallback = "Something went wrong") => (err instanceof ApiError ? err.message : fallback);
+
+export type AvatarColor = "cobalt" | "banana" | "green" | "red" | "purple" | "teal";
+// What users see of each other. The e-mail address is only in User, your own account.
+export type UserCard = { id: string; name: string; username: string; avatarColor: AvatarColor };
+export type User = UserCard & {
+  bio: string;
+  email: string;
+  emailVerified: boolean;
+  hasPassword: boolean;
+  hasGoogle: boolean;
+  points: number;
+};
+export type Notifications = { requests: number; challenges: number };
+
+export type Relation = "self" | "friend" | "incoming" | "outgoing" | "none";
+export type FoundUser = UserCard & { relation: Relation };
+export type FriendList = { friends: UserCard[]; incoming: UserCard[]; outgoing: UserCard[] };
+export type UserPage = UserCard & {
+  bio: string;
+  points: number;
+  quizzes: number;
+  memberSince: string;
+  relation: Relation;
+  groups: { id: string; name: string; course: string }[];
+};
+
+export type GroupSummary = { id: string; name: string; course: string; members: number; decks: number; isOwner: boolean };
+export type GroupDetail = {
+  id: string;
+  name: string;
+  course: string;
+  isOwner: boolean;
+  members: (UserCard & { points: number; weekPoints: number; isOwner: boolean })[]; // already ranked
+  decks: { id: string; title: string; cardCount: number; sharedBy: string; canRemove: boolean }[];
+};
+export type ChatMessage = { id: string; text: string; createdAt: string; author: UserCard; mine: boolean; canDelete: boolean };
+
+export type GameMode = "choice" | "blank" | "match";
+export const GAME_LABEL: Record<GameMode, string> = {
+  choice: "Multiple choice",
+  blank: "Fill in the blanks",
+  match: "Column matching",
+};
+
+export type Challenge = {
+  id: string;
+  deckId: string;
+  deckTitle: string;
+  groupName: string | null;
+  mode: GameMode;
+  total: number;
+  creator: UserCard;
+  createdAt: string;
+  expiresAt: string;
+  over: boolean;
+  myStatus: "invited" | "playing" | "finished" | "declined";
+  myAttemptId: string | null;
+  players: (UserCard & {
+    isMe: boolean;
+    status: "invited" | "playing" | "finished" | "declined";
+    result: { rank: number; score: number; points: number; timeMs: number } | null; // null = not visible yet
+  })[];
+};
 
 export type DocumentSummary = {
   id: string;
@@ -53,7 +116,7 @@ export type DocumentSummary = {
 
 export type Deck = {
   id: string;
-  documentId: string;
+  documentId: string | null; // null on a deck somebody shared with you
   title: string;
   status: "generating" | "ready" | "failed";
   error: string | null;
@@ -62,6 +125,8 @@ export type Deck = {
   bestScore: number | null;
   createdAt: string;
 };
+// GET /decks/:id also says whose deck it is.
+export type OpenDeck = Deck & { isOwner: boolean; ownerName: string | null };
 
 export type Card = {
   id: string;
@@ -78,11 +143,22 @@ export type Card = {
 
 export type DeckProgress = { studied: number; needsReview: number };
 
-export type QuizQuestion = { cardId: string; question: string; options: string[] };
-export type QuizStart = { attemptId: string; deckTitle: string; questions: QuizQuestion[] };
+// options: choice and match; text and letters: fill in the blanks; board: match
+export type QuizQuestion = { cardId: string; question: string; options?: string[]; text?: string; letters?: number; board?: number };
+export type QuizStart = {
+  attemptId: string;
+  deckTitle: string;
+  mode: GameMode;
+  total: number;
+  answered: number; // more than 0 when a challenge is continued after a refresh
+  points: number;
+  used: { board: number; index: number }[]; // match: answers already used up
+  questions: QuizQuestion[]; // only the ones still to answer
+};
 export type AnswerFeedback = {
   correct: boolean;
   correctIndex: number;
+  answer: string;
   explanation: string;
   sourceExcerpt: string;
   sourceLocation: string;
@@ -93,6 +169,9 @@ export type QuizResult = {
   attemptId: string;
   deckId: string;
   deckTitle: string;
+  mode: GameMode;
+  challengeId: string | null;
+  canOpenDeck: boolean;
   score: number;
   total: number;
   percentage: number;
@@ -115,6 +194,6 @@ export type UserStats = {
   quizzes: number;
   accuracy: number | null; // percentage of quiz questions answered right; null before the first quiz
   toReview: number;
-  history: { attemptId: string; deckId: string; deckTitle: string; score: number; total: number; percentage: number; points: number; finishedAt: string }[];
+  history: { attemptId: string; deckId: string; deckTitle: string; mode: GameMode; score: number; total: number; percentage: number; points: number; finishedAt: string }[];
   perDeck: { deckId: string; title: string; quizzes: number; bestScore: number | null; lastPlayedAt: string }[];
 };

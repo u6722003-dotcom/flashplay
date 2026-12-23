@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, ApiError, type QuizResult } from "@/lib/api";
+import { api, ApiError, GAME_LABEL, type QuizResult } from "@/lib/api";
 import { Loading, PageError } from "./PageStatus";
 
 // /quizzes/[id]: score, points and every question that was wrong or skipped, with the
@@ -23,12 +23,12 @@ export function QuizResultView() {
   if (!result) return <Loading />;
 
   const message =
-    result.percentage === 100 ? "Perfect score." : result.percentage >= 70 ? "Well done." : "Keep practising: the cards below are now marked for review.";
+    result.percentage === 100 ? "Perfect score." : result.percentage >= 70 ? "Well done." : result.canOpenDeck ? "Keep practising: the cards below are now marked for review." : "Keep practising. The right answers are below.";
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.08em] text-zinc-600">Quiz results</p>
+        <p className="text-xs font-bold uppercase tracking-[0.08em] text-zinc-600">{GAME_LABEL[result.mode]} · Results</p>
         <h1 className="text-2xl font-bold">{result.deckTitle}</h1>
       </header>
 
@@ -42,9 +42,17 @@ export function QuizResultView() {
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <Link href={`/decks/${result.deckId}/quiz`} className="chunky inline-flex items-center bg-cobalt text-white">Play again</Link>
-        <Link href={`/decks/${result.deckId}/study`} className="chunky inline-flex items-center bg-paper">Study the cards</Link>
-        <Link href={`/decks/${result.deckId}`} className="self-center text-sm underline underline-offset-4">Back to deck</Link>
+        {result.challengeId ? (
+          <Link href={`/challenges/${result.challengeId}`} className="chunky inline-flex items-center bg-cobalt text-white">See the ranking</Link>
+        ) : (
+          result.canOpenDeck && <Link href={`/decks/${result.deckId}/quiz`} className="chunky inline-flex items-center bg-cobalt text-white">Play again</Link>
+        )}
+        {result.canOpenDeck && (
+          <>
+            <Link href={`/decks/${result.deckId}/study`} className="chunky inline-flex items-center bg-paper">Study the cards</Link>
+            <Link href={`/decks/${result.deckId}`} className="self-center text-sm underline underline-offset-4">Back to deck</Link>
+          </>
+        )}
       </div>
 
       {result.wrong.length > 0 && (

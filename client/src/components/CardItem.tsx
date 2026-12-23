@@ -11,11 +11,13 @@ export function CardItem({
   number,
   onChange,
   onDelete,
+  readOnly = false,
 }: {
   card: Card;
   number: number;
   onChange: (card: Card) => void;
   onDelete: (id: string) => void;
+  readOnly?: boolean; // a deck somebody shared with you
 }) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -109,18 +111,18 @@ export function CardItem({
       {card.explanation && <p className="text-sm text-zinc-600">{card.explanation}</p>}
       {(card.sourceLocation || card.edited) && (
         <p className="text-xs text-zinc-500">
-          {[card.sourceLocation && `Source: ${card.sourceLocation}`, card.edited && "Edited by you"].filter(Boolean).join(" · ")}
+          {[card.sourceLocation && `Source: ${card.sourceLocation}`, card.edited && (readOnly ? "Edited by the owner" : "Edited by you")].filter(Boolean).join(" · ")}
         </p>
       )}
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-      <div className="flex gap-2">
+      {!readOnly && <div className="flex gap-2">
         <button onClick={() => setEditing(true)} disabled={busy} className="rounded-md border border-zinc-500 px-3 py-1 text-sm hover:bg-zinc-100">
           Edit
         </button>
         <button onClick={remove} disabled={busy} className="rounded-md border border-zinc-500 px-3 py-1 text-sm text-red-800 hover:bg-red-50">
           Delete
         </button>
-      </div>
+      </div>}
     </li>
   );
 }
